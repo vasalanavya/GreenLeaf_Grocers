@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory Management - GreenLeaf</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f7f1;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #238443;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 180px;
+            padding: 20px;
+            border-radius: 8px;
+            background: #e8f5e9;
+        }
+
+        .warning {
+            background: #fff3cd;
+        }
+
+        .danger {
+            background: #fce8e6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #238443;
+            color: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #238443;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .empty {
+            color: #238443;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>GreenLeaf Grocers</h1>
+<h2>Inventory Management Dashboard</h2>
+
+<a href="/dashboard" class="btn">Back to Dashboard</a>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Products</h3>
+        <h2>{{ total_products }}</h2>
+    </div>
+
+    <div class="card warning">
+        <h3>Low Stock Items</h3>
+        <h2>{{ low_count }}</h2>
+    </div>
+
+    <div class="card warning">
+        <h3>Expiring Soon</h3>
+        <h2>{{ expiry_count }}</h2>
+    </div>
+
+    <div class="card danger">
+        <h3>Expired Products</h3>
+        <h2>{{ expired_count }}</h2>
+    </div>
+
+</div>
+
+<div class="container">
+
+    <h2>Low Stock Alerts</h2>
+
+    {% if low_stock %}
+    <table>
+        <tr>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Available Stock</th>
+            <th>Reorder Level</th>
+        </tr>
+
+        {% for p in low_stock %}
+        <tr>
+            <td>{{ p[0] }}</td>
+            <td>{{ p[1] }}</td>
+            <td>{{ p[2] }}</td>
+            <td>{{ p[3] }}</td>
+            <td>{{ p[4] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p class="empty">No low-stock products found.</p>
+    {% endif %}
+
+</div>
+
+<div class="container">
+
+    <h2>Products Expiring Within 15 Days</h2>
+
+    {% if expiring_soon %}
+    <table>
+        <tr>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Stock</th>
+            <th>Expiry Date</th>
+        </tr>
+
+        {% for p in expiring_soon %}
+        <tr>
+            <td>{{ p[0] }}</td>
+            <td>{{ p[1] }}</td>
+            <td>{{ p[2] }}</td>
+            <td>{{ p[3] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p class="empty">No products expiring within 15 days.</p>
+    {% endif %}
+
+</div>
+
+<div class="container">
+
+    <h2>Expired Products</h2>
+
+    {% if expired_products %}
+    <table>
+        <tr>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Stock</th>
+            <th>Expiry Date</th>
+        </tr>
+
+        {% for p in expired_products %}
+        <tr>
+            <td>{{ p[0] }}</td>
+            <td>{{ p[1] }}</td>
+            <td>{{ p[2] }}</td>
+            <td>{{ p[3] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p class="empty">No expired products found.</p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

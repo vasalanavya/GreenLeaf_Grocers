@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenLeaf Billing</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f7f1;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #238443;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+        }
+
+        th {
+            background: #238443;
+            color: white;
+        }
+
+        select, input {
+            padding: 10px;
+            width: 95%;
+        }
+
+        button, .btn {
+            background: #238443;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .remove {
+            background: #dc3545;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #e2f0e4;
+        }
+
+        .error {
+            background: #f8d7da;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>GreenLeaf Grocers</h1>
+<h2>Billing and Sales Management</h2>
+
+<a href="/dashboard" class="btn">Dashboard</a>
+
+<div class="container">
+
+    <h2>Create New Bill</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ 'error' if category == 'error' else '' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <table id="billTable">
+
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Action</th>
+            </tr>
+
+            <tr class="bill-row">
+                <td>
+                    <select name="product_id[]" required>
+                        <option value="">Select Product</option>
+
+                        {% for p in products %}
+                        <option value="{{ p[0] }}">
+                            {{ p[1] }} - Rs. {{ p[2] }}
+                            (Stock: {{ p[3] }})
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </td>
+
+                <td>
+                    <input type="number"
+                           name="quantity[]"
+                           min="1"
+                           required>
+                </td>
+
+                <td>
+                    <button type="button"
+                            class="remove"
+                            onclick="removeRow(this)">
+                        Remove
+                    </button>
+                </td>
+            </tr>
+
+        </table>
+
+        <br>
+
+        <button type="button" onclick="addRow()">
+            + Add Another Product
+        </button>
+
+        <br><br>
+
+        <label>Discount Percentage (%)</label>
+
+        <input type="number"
+               name="discount"
+               value="0"
+               min="0"
+               max="100"
+               step="0.01"
+               required>
+
+        <br><br>
+
+        <button type="submit">
+            Generate Bill
+        </button>
+
+    </form>
+
+    <p class="total">
+        Note: Final bill amount is calculated automatically
+        after submitting the bill.
+    </p>
+
+</div>
+
+<script>
+
+function addRow() {
+
+    let table = document.getElementById("billTable");
+
+    let row = table.querySelector(".bill-row").cloneNode(true);
+
+    row.querySelector("select").selectedIndex = 0;
+    row.querySelector("input").value = "";
+
+    table.appendChild(row);
+}
+
+function removeRow(button) {
+
+    let rows = document.querySelectorAll(".bill-row");
+
+    if (rows.length > 1) {
+        button.closest("tr").remove();
+    } else {
+        alert("At least one product is required.");
+    }
+}
+
+</script>
+
+</body>
+</html>

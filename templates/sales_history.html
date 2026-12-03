@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenLeaf - Sales History</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            padding: 25px;
+        }
+
+        h2 {
+            color: #26733b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #26733b;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        a {
+            color: #26733b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>GreenLeaf Grocers - Sales History</h2>
+
+    <p>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sale ID</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Products</th>
+                <th>Quantity</th>
+                <th>Total Amount</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale['sale_id'] }}</td>
+                <td>{{ sale['sale_date'] }}</td>
+                <td>{{ sale['sale_time'] }}</td>
+                <td>{{ sale['products'] or 'N/A' }}</td>
+                <td>{{ sale['total_quantity'] or 0 }}</td>
+                <td>₹{{ "%.2f"|format(sale['total_amount']) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">No sales records available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

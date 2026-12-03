@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenLeaf Supplier Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f4;
+            padding: 25px;
+        }
+
+        h2 {
+            color: #237a3b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #237a3b;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>GreenLeaf Grocers - Supplier Management Report</h2>
+<a href="{{ url_for('export_supplier_report') }}"
+   style="background:#237a3b;
+          color:white;
+          padding:10px 18px;
+          text-decoration:none;
+          border-radius:5px;">
+    Download Supplier CSV
+</a>
+
+<table>
+    <tr>
+        <th>Supplier ID</th>
+        <th>Supplier Name</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Total Products</th>
+        <th>Total Stock</th>
+    </tr>
+
+    {% for supplier in suppliers %}
+    <tr>
+        <td>{{ supplier.supplier_id }}</td>
+        <td>{{ supplier.supplier_name }}</td>
+        <td>{{ supplier.phone or 'Not Available' }}</td>
+        <td>{{ supplier.email or 'Not Available' }}</td>
+        <td>{{ supplier.total_products }}</td>
+        <td>{{ supplier.total_stock }}</td>
+    </tr>
+    {% endfor %}
+
+    {% if not suppliers %}
+    <tr>
+        <td colspan="6">No supplier records found.</td>
+    </tr>
+    {% endif %}
+</table>
+
+<br>
+
+<a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>

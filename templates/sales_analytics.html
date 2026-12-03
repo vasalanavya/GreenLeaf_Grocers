@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenLeaf Sales Analytics</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f7f1;
+            padding: 25px;
+        }
+
+        h2 {
+            color: #26733b;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .card h3 {
+            color: #26733b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-bottom: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #26733b;
+            color: white;
+        }
+
+        a {
+            color: #26733b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>GreenLeaf Grocers - Sales Analytics</h2>
+
+<p>
+    <a href="{{ url_for('dashboard') }}">
+        Back to Dashboard
+    </a>
+</p>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Revenue</h3>
+        <h2>₹{{ "%.2f"|format(totals['total_revenue']) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Orders</h3>
+        <h2>{{ totals['total_orders'] }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Today's Sales</h3>
+        <h2>₹{{ "%.2f"|format(today_sales) }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Monthly Sales</h3>
+        <h2>₹{{ "%.2f"|format(monthly_sales) }}</h2>
+    </div>
+
+</div>
+
+<h2>Daily Sales Summary</h2>
+
+<table>
+    <tr>
+        <th>Date</th>
+        <th>Orders</th>
+        <th>Revenue</th>
+    </tr>
+
+    {% for row in daily_summary %}
+    <tr>
+        <td>{{ row['sale_date'] }}</td>
+        <td>{{ row['orders'] }}</td>
+        <td>₹{{ "%.2f"|format(row['revenue']) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3">No sales available</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Monthly Sales Summary</h2>
+
+<table>
+    <tr>
+        <th>Month</th>
+        <th>Orders</th>
+        <th>Revenue</th>
+    </tr>
+
+    {% for row in monthly_summary %}
+    <tr>
+        <td>{{ row['month'] }}</td>
+        <td>{{ row['orders'] }}</td>
+        <td>₹{{ "%.2f"|format(row['revenue']) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3">No sales available</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Top 5 Best-Selling Products</h2>
+
+<table>
+    <tr>
+        <th>Product Name</th>
+        <th>Quantity Sold</th>
+    </tr>
+
+    {% for product in top_products %}
+    <tr>
+        <td>{{ product['name'] }}</td>
+        <td>{{ product['total_sold'] }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">No product sales available</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Sales Performance Charts</h2>
+
+<div style="background:white; padding:20px; margin-bottom:25px; height: 400px;">
+    <h3>Daily Sales Trend</h3>
+    <canvas id="dailyChart"></canvas>
+</div>
+
+<div style="background:white; padding:20px; margin-bottom:25px; height: 400px;">
+    <h3>Monthly Sales Comparison</h3>
+    <canvas id="monthlyChart"></canvas>
+</div>
+
+<div style="background:white; padding:20px; margin-bottom:25px;">
+    <h3>Top Selling Products</h3>
+    <canvas id="productChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Get data from Flask
+    //const dailyData = {{ daily_summary | tojson }};
+    //const monthlyData = {{ monthly_summary | tojson }};
+    // const productData = {{ top_products | tojson }};
+
+    const dailyData = JSON.parse('{{ daily_summary | tojson | safe }}');
+    const monthlyData = JSON.parse('{{ monthly_summary | tojson | safe }}');
+    const productData = JSON.parse('{{ top_products | tojson | safe }}'); 
+
+    console.log("Daily sales data:", dailyData);
+    console.log("Monthly sales data:", monthlyData);
+    console.log("Top products data:", productData);
+
+    // Check Chart.js
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js is not loaded!");
+        return;
+    }
+
+    // 1. DAILY SALES TREND
+    const dailyCanvas = document.getElementById("dailyChart");
+
+    if (dailyCanvas && dailyData.length > 0) {
+        new Chart(dailyCanvas, {
+            type: "line",
+            data: {
+                labels: dailyData.map(item => item.sale_date),
+                datasets: [{
+                    label: "Daily Revenue",
+                    data: dailyData.map(item => Number(item.revenue) || 0),
+                    borderColor: "#16803c",
+                    backgroundColor: "rgba(22,128,60,0.2)",
+                    pointBackgroundColor: "#16803c",
+                    pointRadius: 5,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Revenue"
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Date"
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        console.warn("Daily chart canvas or daily data is missing.");
+    }
+
+
+    // 2. MONTHLY SALES COMPARISON
+    const monthlyCanvas = document.getElementById("monthlyChart");
+
+    if (monthlyCanvas && monthlyData.length > 0) {
+        new Chart(monthlyCanvas, {
+            type: "bar",
+            data: {
+                labels: monthlyData.map(item => item.month),
+                datasets: [{
+                    label: "Monthly Revenue",
+                    data: monthlyData.map(item => Number(item.revenue) || 0),
+                    backgroundColor: "#2878b5",
+                    borderColor: "#185987",
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Revenue"
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        console.warn("Monthly chart canvas or monthly data is missing.");
+    }
+
+
+    // 3. TOP SELLING PRODUCTS
+    const productCanvas = document.getElementById("productChart");
+
+    if (productCanvas && productData.length > 0) {
+        new Chart(productCanvas, {
+            type: "bar",
+            data: {
+                labels: productData.map(item => item.name),
+                datasets: [{
+                    label: "Quantity Sold",
+                    data: productData.map(item => Number(item.total_sold) || 0),
+                    backgroundColor: [
+                        "#16803c",
+                        "#2878b5",
+                        "#e5a000",
+                        "#8b5cf6",
+                        "#dc5555"
+                    ],
+                    borderWidth: 1,
+                    
+                
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Quantity Sold"
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        console.warn("Product chart canvas or product data is missing.");
+    }
+});
+</script>
+
+
+
+

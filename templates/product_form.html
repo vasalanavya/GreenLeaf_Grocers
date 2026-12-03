@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }} - GreenLeaf Grocers</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf5eb;
+            padding: 30px;
+        }
+
+        .form-box {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #238443;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #238443;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 15px;
+            color: #238443;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-box">
+
+    <h2>{{ title }}</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <label>Product Name</label>
+        <input type="text"
+               name="name"
+               value="{{ product[1] if product else '' }}"
+               required>
+
+        <label>Category</label>
+        <input type="text"
+               name="category"
+               value="{{ product[2] if product else '' }}"
+               required>
+
+        <label>Unit Price (₹)</label>
+        <input type="number"
+               name="unit_price"
+               min="0.01"
+               step="0.01"
+               value="{{ product[3] if product else '' }}"
+               required>
+
+        <label>Stock Quantity</label>
+        <input type="number"
+               name="stock_qty"
+               min="0"
+               step="1"
+               value="{{ product[4] if product else '' }}"
+               required>
+
+        <label>Reorder Level</label>
+        <input type="number"
+               name="reorder_level"
+               min="0"
+               step="1"
+               value="{{ product[5] if product else '10' }}"
+               required>
+
+        <label>Expiry Date</label>
+        <input type="date"
+               name="expiry_date"
+               value="{{ product[6] if product and product[6] else '' }}">
+
+        <label>Supplier</label>
+        <select name="supplier_id" required>
+
+            {% for s in suppliers %}
+                <option value="{{ s[0] }}"
+                    {% if product and product[7] == s[0] %}
+                        selected
+                    {% endif %}>
+                    {{ s[1] }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">{{ button_text }}</button>
+
+    </form>
+
+    <a href="/products">Back to Products</a>
+
+</div>
+
+</body>
+</html>

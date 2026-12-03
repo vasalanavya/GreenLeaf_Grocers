@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Management - GreenLeaf</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f7f1;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #238443;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button, .btn {
+            padding: 10px 15px;
+            background: #238443;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .delete {
+            background: #d93025;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #238443;
+            color: white;
+        }
+
+        .message {
+            color: #238443;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>GreenLeaf Grocers</h1>
+<h2>Product Management</h2>
+
+<div class="container">
+
+    <a href="/dashboard" class="btn">Dashboard</a>
+
+    <a href="/products/add" class="btn">+ Add Product</a>
+
+    <h3>Search and Filter Products</h3>
+
+    <form method="GET" action="/products">
+
+        <input type="text"
+               name="search"
+               placeholder="Search product name"
+               value="{{ search }}">
+
+        <select name="category">
+            <option value="">All Categories</option>
+
+            {% for cat in categories %}
+                <option value="{{ cat }}"
+                    {% if category == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Search</button>
+
+        <a href="/products" class="btn">Reset</a>
+
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <h3>Available Products</h3>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Reorder Level</th>
+            <th>Expiry Date</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for p in products %}
+        <tr>
+            <td>{{ p[0] }}</td>
+            <td>{{ p[1] }}</td>
+            <td>{{ p[2] }}</td>
+            <td>₹{{ "%.2f"|format(p[3]) }}</td>
+            <td>{{ p[4] }}</td>
+            <td>{{ p[5] }}</td>
+            <td>{{ p[6] or "Not available" }}</td>
+
+            <td class="actions">
+
+                <a href="/products/edit/{{ p[0] }}"
+                   class="btn">Edit</a>
+
+                <form method="POST"
+                      action="/products/delete/{{ p[0] }}"
+                      onsubmit="return confirm('Delete this product?');">
+
+                    <button type="submit" class="delete">
+                        Delete
+                    </button>
+
+                </form>
+
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% if not products %}
+        <p>No products found.</p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
